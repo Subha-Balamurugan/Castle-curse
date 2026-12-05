@@ -115,3 +115,5 @@ An ancient curse has overtaken a mysterious medieval castle. Explore each hall, 
 - **Project ID:** G0441
 - **Title:** Castle Curse
 - **Design & Development:** Original 2D HTML5 Canvas game implementation using Vanilla JavaScript, CSS3, procedural pixel graphics, and Web Audio synthesis.
+
+- Update 1
