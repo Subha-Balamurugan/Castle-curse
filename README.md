@@ -161,3 +161,5 @@ An ancient curse has overtaken a mysterious medieval castle. Explore each hall, 
 - Update 22
 
 - Update 23
+
+- Update 24
