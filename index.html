@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>G0441: Castle Curse</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="game-app" class="game-app">
+    <!-- Top In-Game HUD & Toolbar (visible during gameplay / pause / end overlays) -->
+    <header id="hud-toolbar" class="hud-toolbar hidden" role="toolbar" aria-label="Game Controls and Status">
+      <div class="hud-brand">
+        <span class="hud-game-id">G0441</span>
+        <span class="hud-title">CASTLE CURSE</span>
+        <span class="hud-divider">|</span>
+        <span id="hud-level-name" class="hud-level-name">Level 1: The Forgotten Hall</span>
+      </div>
+
+      <div class="hud-stats">
+        <div class="hud-stat-pill" title="Magical Objects Activated">
+          <span class="stat-label">Curse Seals</span>
+          <div id="hud-object-pips" class="object-pips" aria-hidden="true">
+            <span class="pip"></span>
+            <span class="pip"></span>
+            <span class="pip"></span>
+            <span class="pip"></span>
+          </div>
+          <span id="hud-progress-text" class="stat-value">0/4 Objects Activated</span>
+        </div>
+
+        <div class="hud-stat-pill" title="Current Score">
+          <span class="stat-label">Score</span>
+          <span id="hud-score" class="stat-value gold">0</span>
+        </div>
+
+        <div id="hud-timer-pill" class="hud-stat-pill" title="Remaining Time">
+          <span class="stat-label">Time</span>
+          <span id="hud-timer" class="stat-value">No Limit</span>
+        </div>
+      </div>
+
+      <div class="hud-actions">
+        <button id="btn-hud-pause" class="tool-btn" type="button" title="Pause or Resume (ESC)">
+          <span id="hud-pause-label">Pause</span>
+        </button>
+        <button id="btn-hud-restart" class="tool-btn" type="button" title="Restart Level (R)">Restart</button>
+        <button id="btn-hud-sound" class="tool-btn" type="button" title="Toggle Sound ON/OFF">
+          <span id="hud-sound-label">Sound: ON</span>
+        </button>
+        <button id="btn-hud-help" class="tool-btn" type="button" title="Help & Instructions">Help</button>
+        <button id="btn-hud-home" class="tool-btn" type="button" title="Return to Main Menu">Main Menu</button>
+      </div>
+    </header>
+
+    <!-- Main Stage Area -->
+    <main class="stage-container">
+      <div class="canvas-frame">
+        <canvas id="game-canvas" width="960" height="576" aria-label="Castle Curse Game Canvas"></canvas>
+
+        <!-- Toast / Unlock Notification -->
+        <div id="toast-banner" class="toast-banner hidden" role="status" aria-live="polite">
+          <span id="toast-text">Notification</span>
+        </div>
+
+        <!-- MAIN MENU OVERLAY -->
+        <section id="screen-menu" class="overlay-screen active" aria-labelledby="main-title">
+          <div class="menu-card">
+            <div class="game-id-badge">GAME ID: G0441</div>
+            <h1 id="main-title" class="game-logo">CASTLE CURSE</h1>
+            <p class="menu-tagline">Break the ancient seal. Purify the four arcane relics.</p>
+
+            <nav class="menu-buttons" aria-label="Main Menu">
+              <button id="btn-menu-play" class="btn btn-primary btn-lg" type="button">Play Game</button>
+              <button id="btn-menu-levels" class="btn btn-secondary" type="button">Level Selection</button>
+              <button id="btn-menu-help" class="btn btn-secondary" type="button">How to Play</button>
+              <button id="btn-menu-settings" class="btn btn-secondary" type="button">Settings</button>
+              <button id="btn-menu-credits" class="btn btn-secondary" type="button">Credits</button>
+            </nav>
+
+            <div class="menu-footer-hint">
+              Move: <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or Arrows &bull; Interact: <kbd>E</kbd> &bull; Pause: <kbd>ESC</kbd>
+            </div>
+          </div>
+        </section>
+
+        <!-- LEVEL SELECTION OVERLAY -->
+        <section id="screen-levels" class="overlay-screen" aria-labelledby="levels-title">
+          <div class="panel-card panel-wide">
+            <div class="panel-header">
+              <h2 id="levels-title" class="panel-title">LEVEL SELECTION</h2>
+              <p class="panel-subtitle">Choose a hall to enter and break the castle curse.</p>
+            </div>
+
+            <div class="level-grid">
+              <!-- Level 1 Card -->
+              <article id="card-level-1" class="level-card unlocked">
+                <div class="level-card-top">
+                  <span class="level-tag">LEVEL 1</span>
+                  <span id="badge-l1-status" class="status-badge">Unlocked</span>
+                </div>
+                <h3 class="level-card-title">THE FORGOTTEN HALL</h3>
+                <p class="level-card-desc">Learn to activate four magical objects across the ancient castle hall.</p>
+                <ul class="level-meta">
+                  <li><strong>Difficulty:</strong> Easy</li>
+                  <li><strong>Timer:</strong> No time limit</li>
+                  <li><strong>Best Score:</strong> <span id="l1-best-score">0</span></li>
+                </ul>
+                <button id="btn-play-l1" class="btn btn-primary" type="button">Play Level 1</button>
+              </article>
+
+              <!-- Level 2 Card -->
+              <article id="card-level-2" class="level-card locked">
+                <div class="level-card-top">
+                  <span class="level-tag">LEVEL 2</span>
+                  <span id="badge-l2-status" class="status-badge locked">Locked</span>
+                </div>
+                <h3 class="level-card-title">THE CURSED CHAMBERS</h3>
+                <p class="level-card-desc">Activate four magical objects while avoiding moving blockers before time expires.</p>
+                <ul class="level-meta">
+                  <li><strong>Difficulty:</strong> Easy</li>
+                  <li><strong>Timer:</strong> 120s countdown enabled</li>
+                  <li><strong>Best Score:</strong> <span id="l2-best-score">0</span></li>
+                </ul>
+                <button id="btn-play-l2" class="btn btn-primary" type="button" disabled>Locked (Complete Level 1)</button>
+              </article>
+            </div>
+
+            <div class="panel-actions">
+              <button id="btn-levels-back" class="btn btn-secondary" type="button">Back to Main Menu</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- HELP AND INSTRUCTIONS OVERLAY -->
+        <section id="screen-help" class="overlay-screen" aria-labelledby="help-title">
+          <div class="panel-card panel-wide help-panel">
+            <div class="panel-header">
+              <h2 id="help-title" class="panel-title">HOW TO PLAY &amp; INSTRUCTIONS</h2>
+              <p class="panel-subtitle">Master the arts needed to lift the curse of G0441: Castle Curse.</p>
+            </div>
+
+            <div class="help-scroll">
+              <div class="help-grid">
+                <div class="help-block">
+                  <h3>A. Game Objective</h3>
+                  <p>An ancient curse grips the castle. Explore each chamber and activate all <strong>four magical objects</strong> (Ancient Crystal, Cursed Rune, Mystic Orb, and Sacred Relic) to break the curse.</p>
+                </div>
+
+                <div class="help-block">
+                  <h3>B. Movement</h3>
+                  <p>Use <strong>W, A, S, D</strong> or the <strong>Arrow Keys</strong> (or the on-screen directional pad) to glide smoothly around stone walls, pillars, and altars.</p>
+                </div>
+
+                <div class="help-block">
+                  <h3>C. Interaction</h3>
+                  <p>Approach any unactivated magical object until the prompt appears, then press <strong>E</strong> (or click the on-screen <strong>Activate (E)</strong> button) to purify it.</p>
+                </div>
+
+                <div class="help-block">
+                  <h3>D. Level 1 &ndash; The Forgotten Hall</h3>
+                  <p>A peaceful training hall with <strong>no time limit</strong> and no moving hazards. Take your time exploring the four corners and learning the controls.</p>
+                </div>
+
+                <div class="help-block">
+                  <h3>E. Level 2 &ndash; The Cursed Chambers</h3>
+                  <p>Moving arcane blockers patrol the corridors and a <strong>120-second countdown timer</strong> runs continuously. Activate all four objects before time runs out! Touching a moving blocker repels you and deducts <strong>10 seconds</strong>.</p>
+                </div>
+
+                <div class="help-block">
+                  <h3>F. Game Controls</h3>
+                  <div class="controls-guide">
+                    <div class="control-row"><span>Move Up</span><span><kbd>W</kbd> / <kbd>&uarr;</kbd></span></div>
+                    <div class="control-row"><span>Move Down</span><span><kbd>S</kbd> / <kbd>&darr;</kbd></span></div>
+                    <div class="control-row"><span>Move Left</span><span><kbd>A</kbd> / <kbd>&larr;</kbd></span></div>
+                    <div class="control-row"><span>Move Right</span><span><kbd>D</kbd> / <kbd>&rarr;</kbd></span></div>
+                    <div class="control-row"><span>Activate Object</span><span><kbd>E</kbd> / On-screen</span></div>
+                    <div class="control-row"><span>Pause / Resume</span><span><kbd>ESC</kbd></span></div>
+                    <div class="control-row"><span>Restart Level</span><span><kbd>R</kbd></span></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="help-tips">
+                <h3>G. Tips for Curse Breakers</h3>
+                <ul>
+                  <li>Explore the entire room &mdash; check every alcove and chamber wing.</li>
+                  <li>Look for glowing magical objects emitting colored sparks.</li>
+                  <li>Approach objects closely before pressing <kbd>E</kbd> to interact.</li>
+                  <li>Watch patrol tracks and avoid moving blockers in Level 2.</li>
+                  <li>Keep track of the countdown timer in the top toolbar during Level 2.</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="panel-actions">
+              <button id="btn-help-back" class="btn btn-primary" type="button">Back</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- SETTINGS OVERLAY -->
+        <section id="screen-settings" class="overlay-screen" aria-labelledby="settings-title">
+          <div class="panel-card">
+            <div class="panel-header">
+              <h2 id="settings-title" class="panel-title">SETTINGS</h2>
+              <p class="panel-subtitle">Customize audio, display, and saved castle progress.</p>
+            </div>
+
+            <div class="settings-list">
+              <div class="setting-row">
+                <div>
+                  <div class="setting-name">Sound Effects</div>
+                  <div class="setting-desc">Chimes, curse activation, and collision audio</div>
+                </div>
+                <button id="btn-setting-sfx" class="toggle-btn on" type="button" aria-pressed="true">ON</button>
+              </div>
+
+              <div class="setting-row">
+                <div>
+                  <div class="setting-name">Background Music</div>
+                  <div class="setting-desc">Atmospheric fantasy castle soundtrack</div>
+                </div>
+                <button id="btn-setting-music" class="toggle-btn on" type="button" aria-pressed="true">ON</button>
+              </div>
+
+              <div class="setting-row">
+                <div>
+                  <div class="setting-name">Master Volume</div>
+                  <div class="setting-desc">Overall game volume (<span id="setting-volume-value">70%</span>)</div>
+                </div>
+                <input id="input-setting-volume" class="volume-slider" type="range" min="0" max="100" value="70" aria-label="Master Volume">
+              </div>
+
+              <div class="setting-row">
+                <div>
+                  <div class="setting-name">Fullscreen Mode</div>
+                  <div class="setting-desc" id="fullscreen-desc">Expand the castle viewport to fullscreen</div>
+                </div>
+                <button id="btn-setting-fullscreen" class="btn btn-secondary btn-sm" type="button">Toggle Fullscreen</button>
+              </div>
+
+              <div class="setting-row danger-row">
+                <div>
+                  <div class="setting-name">Reset Progress</div>
+                  <div class="setting-desc">Clear unlocked levels and saved scores</div>
+                </div>
+                <button id="btn-setting-reset" class="btn btn-danger btn-sm" type="button">Reset Progress</button>
+              </div>
+            </div>
+
+            <div class="panel-actions">
+              <button id="btn-settings-back" class="btn btn-primary" type="button">Back</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- CREDITS OVERLAY -->
+        <section id="screen-credits" class="overlay-screen" aria-labelledby="credits-title">
+          <div class="panel-card">
+            <div class="panel-header">
+              <h2 id="credits-title" class="panel-title">CREDITS</h2>
+              <p class="panel-subtitle">G0441: Castle Curse &mdash; Initial Release</p>
+            </div>
+
+            <div class="credits-body">
+              <p><strong>Game Title:</strong> Castle Curse (ID: G0441)</p>
+              <p><strong>Genre:</strong> 2D Fantasy Adventure / Puzzle-Action</p>
+              <p><strong>Technology:</strong> HTML5 Canvas, CSS3, Vanilla JavaScript, Web Audio API &amp; LocalStorage</p>
+              <p><strong>Artwork &amp; Sprites:</strong> Original procedural pixel-art tiles, hero animations, magical relics, and curse particles generated directly on HTML5 Canvas.</p>
+              <p><strong>Audio Synthesis:</strong> Real-time Web Audio API fantasy music &amp; sound effects.</p>
+            </div>
+
+            <div class="panel-actions">
+              <button id="btn-credits-back" class="btn btn-primary" type="button">Back to Main Menu</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- PAUSE MENU OVERLAY -->
+        <section id="screen-pause" class="overlay-screen" aria-labelledby="pause-title">
+          <div class="panel-card modal-compact">
+            <div class="panel-header">
+              <h2 id="pause-title" class="panel-title">GAME PAUSED</h2>
+              <p class="panel-subtitle">The castle holds its breath.</p>
+            </div>
+
+            <div class="modal-stack">
+              <button id="btn-pause-resume" class="btn btn-primary" type="button">Resume Game</button>
+              <button id="btn-pause-restart" class="btn btn-secondary" type="button">Restart Level</button>
+              <button id="btn-pause-help" class="btn btn-secondary" type="button">Help</button>
+              <button id="btn-pause-settings" class="btn btn-secondary" type="button">Settings</button>
+              <button id="btn-pause-menu" class="btn btn-secondary" type="button">Main Menu</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- LEVEL 1 COMPLETED OVERLAY -->
+        <section id="screen-level-complete" class="overlay-screen" aria-labelledby="lc-title">
+          <div class="panel-card modal-compact victory-card">
+            <div class="victory-crest">&#10022; CURSE BROKEN &#10022;</div>
+            <h2 id="lc-title" class="panel-title">LEVEL 1 COMPLETED!</h2>
+            <p class="panel-subtitle">You purified all four magical objects in The Forgotten Hall.</p>
+
+            <div class="score-breakdown">
+              <div class="score-line"><span>Objects Activated (4/4)</span><span id="lc-obj-score">+1000</span></div>
+              <div class="score-line"><span>Level Completion Bonus</span><span id="lc-bonus-score">+500</span></div>
+              <div class="score-line total"><span>Level Score</span><span id="lc-total-score">1500</span></div>
+            </div>
+
+            <div id="lc-unlock-note" class="unlock-callout">
+              Level 2: The Cursed Chambers is now UNLOCKED!
+            </div>
+
+            <div class="modal-stack">
+              <button id="btn-lc-next" class="btn btn-primary" type="button">Continue to Level 2</button>
+              <button id="btn-lc-replay" class="btn btn-secondary" type="button">Replay Level</button>
+              <button id="btn-lc-menu" class="btn btn-secondary" type="button">Main Menu</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- GAME OVER OVERLAY -->
+        <section id="screen-gameover" class="overlay-screen" aria-labelledby="go-title">
+          <div class="panel-card modal-compact gameover-card">
+            <div class="gameover-crest">TIME EXPIRED</div>
+            <h2 id="go-title" class="panel-title">GAME OVER</h2>
+            <p id="go-subtitle" class="panel-subtitle">The ancient curse overwhelmed the chambers before all four objects were activated.</p>
+
+            <div class="score-breakdown">
+              <div class="score-line"><span>Objects Activated</span><span id="go-objects">0/4</span></div>
+              <div class="score-line total"><span>Current Score</span><span id="go-score">0</span></div>
+            </div>
+
+            <div class="modal-stack">
+              <button id="btn-go-retry" class="btn btn-primary" type="button">Retry Level</button>
+              <button id="btn-go-menu" class="btn btn-secondary" type="button">Main Menu</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- FINAL VICTORY OVERLAY (LEVEL 2 COMPLETED) -->
+        <section id="screen-final-victory" class="overlay-screen" aria-labelledby="fv-title">
+          <div class="panel-card modal-compact victory-card">
+            <div class="victory-crest">&#9813; PEACE RESTORED &#9813;</div>
+            <h2 id="fv-title" class="panel-title">CASTLE CURSE BROKEN!</h2>
+            <p class="panel-subtitle">You conquered The Cursed Chambers and lifted the ancient curse from the entire castle!</p>
+
+            <div class="score-breakdown">
+              <div class="score-line"><span>Time Remaining</span><span id="fv-time-left">00:00</span></div>
+              <div class="score-line"><span>Time Bonus</span><span id="fv-time-bonus">+0</span></div>
+              <div class="score-line"><span>Level 2 Score</span><span id="fv-level-score">0</span></div>
+              <div class="score-line total"><span>Total Score</span><span id="fv-total-score">0</span></div>
+            </div>
+
+            <div class="completion-summary">
+              <div class="comp-item done"><span>Level 1 &ndash; The Forgotten Hall</span><strong>Completed &#10003;</strong></div>
+              <div class="comp-item done"><span>Level 2 &ndash; The Cursed Chambers</span><strong>Completed &#10003;</strong></div>
+            </div>
+
+            <div class="modal-stack">
+              <button id="btn-fv-replay-level" class="btn btn-secondary" type="button">Replay Level 2</button>
+              <button id="btn-fv-replay-game" class="btn btn-primary" type="button">Replay Game (From Level 1)</button>
+              <button id="btn-fv-menu" class="btn btn-secondary" type="button">Main Menu</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- RESET PROGRESS CONFIRMATION MODAL -->
+        <section id="modal-reset-confirm" class="overlay-screen modal-front" aria-labelledby="reset-title">
+          <div class="panel-card modal-compact">
+            <h2 id="reset-title" class="panel-title">RESET PROGRESS?</h2>
+            <p class="panel-subtitle">This will lock Level 2 and erase your saved scores and completion badges. This action cannot be undone.</p>
+            <div class="confirm-actions">
+              <button id="btn-reset-confirm" class="btn btn-danger" type="button">Yes, Reset</button>
+              <button id="btn-reset-cancel" class="btn btn-secondary" type="button">Cancel</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- Clickable On-Screen Controls Bar (Visible during gameplay) -->
+    <footer id="touch-controls" class="touch-controls hidden" aria-label="On-Screen Game Controls">
+      <div class="dpad-group" role="group" aria-label="Movement Pad">
+        <button id="ctrl-left" class="ctrl-btn" type="button" data-dir="left" aria-label="Move Left">&larr; A</button>
+        <div class="dpad-vert">
+          <button id="ctrl-up" class="ctrl-btn" type="button" data-dir="up" aria-label="Move Up">&uarr; W</button>
+          <button id="ctrl-down" class="ctrl-btn" type="button" data-dir="down" aria-label="Move Down">&darr; S</button>
+        </div>
+        <button id="ctrl-right" class="ctrl-btn" type="button" data-dir="right" aria-label="Move Right">D &rarr;</button>
+      </div>
+
+      <div id="prompt-readout" class="prompt-readout">
+        Explore the hall and approach a glowing magical object.
+      </div>
+
+      <button id="ctrl-interact" class="ctrl-btn ctrl-interact" type="button" disabled>
+        Activate (E)
+      </button>
+    </footer>
+  </div>
+
+  <script src="audio.js"></script>
+  <script src="sprites.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
