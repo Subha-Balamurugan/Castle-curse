@@ -117,3 +117,5 @@ An ancient curse has overtaken a mysterious medieval castle. Explore each hall, 
 - **Design & Development:** Original 2D HTML5 Canvas game implementation using Vanilla JavaScript, CSS3, procedural pixel graphics, and Web Audio synthesis.
 
 - Update 1
+
+- Update 2
